@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIOS — UC1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #252525;
+      background: #fff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --blue: #3158e8;
+      --line: #e4e6eb;
+      --muted: #788092;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: #fff;
+      font-size: 14px;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 2;
+      inset: 0 0 auto;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      border-bottom: 1px solid #f0f0f0;
+      background: #fff;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .wordmark strong { font-size: 14px; letter-spacing: -.45px; }
+    .wordmark span { color: #4f5156; font-size: 10px; }
+
+    .sidebar {
+      position: fixed;
+      top: 56px;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 17px;
+      justify-content: flex-start;
+      padding-top: 16px;
+      border-radius: 0 16px 0 0;
+      background: #f6f6f7;
+    }
+
+    .home-link {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      border-radius: 7px;
+      color: #43464a;
+    }
+
+    .home-link:hover { background: #e9e9eb; }
+    .home-link svg { width: 16px; height: 16px; }
+
+    .chat-history {
+      position: fixed;
+      z-index: 1;
+      top: 48px;
+      bottom: 0;
+      left: 44px;
+      width: 188px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #e7e7e7;
+      background: #fff;
+      transition: width .2s ease;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 11px 8px;
+    }
+
+    .history-group-title {
+      margin: 11px 0 6px;
+      color: #7b7b7b;
+      font-size: 11px;
+    }
+
+    .history-item {
+      width: 100%;
+      min-height: 27px;
+      display: block;
+      overflow: hidden;
+      padding: 5px 10px;
+      border: 0;
+      border-left: 2px solid transparent;
+      background: transparent;
+      color: #525252;
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .history-item.active {
+      border-left-color: #888;
+      background: #ededed;
+      color: #222;
+    }
+
+    .history-collapse {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 0;
+      border-top: 1px solid #efefef;
+      background: #fff;
+      color: #444;
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .history-collapse svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .history-expand-icon { display: none; }
+
+    body.history-collapsed .chat-history { width: 44px; }
+    body.history-collapsed .history-list,
+    body.history-collapsed .history-collapse-label,
+    body.history-collapsed .history-collapse svg:first-child { display: none; }
+    body.history-collapsed .history-collapse { justify-content: center; padding: 0; }
+    body.history-collapsed .history-expand-icon { display: block; }
+    body.history-collapsed main {
+      width: min(900px, calc(100% - 132px));
+      margin-left: 88px;
+    }
+
+    main {
+      width: min(900px, calc(100% - 276px));
+      margin: 0 auto 0 232px;
+      padding: 92px 24px 48px;
+    }
+
+    .task-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #eb0000;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -.4px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid #e4e4e4;
+      border-radius: 16px;
+      background: #f7f7f7;
+      color: #3a3a3a;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #eb0000;
+    }
+
+    .conversation {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 30px 0;
+      font-family: inherit;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .message.user { justify-content: flex-end; }
+
+    .avatar {
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8ebf0;
+      color: #4f5968;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .avatar.alex {
+      background: #edf1ff;
+      color: var(--blue);
+    }
+
+    .bubble {
+      max-width: min(680px, calc(100% - 48px));
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 4px 16px 16px;
+      background: #f8f9fb;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.user .bubble {
+      max-width: min(820px, 100%);
+      padding: 9px 13px;
+      border: 0;
+      border-radius: 10px;
+      background: #f0f0f0;
+      font-size: 12px;
+    }
+
+    .message-label {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .message-text { margin: 0; white-space: pre-wrap; }
+
+    .message.user .message-label,
+    .message.user .avatar { display: none; }
+
+    .search-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 0 8px;
+      color: #5d5d5d;
+      font-size: 12px;
+    }
+
+    .search-progress[hidden] { display: none; }
+
+    .search-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #e57d5b;
+    }
+
+    .search-indicator span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: search-pulse 1s ease-in-out infinite;
+    }
+
+    .search-indicator span:nth-child(2) { animation-delay: .15s; }
+    .search-indicator span:nth-child(3) { animation-delay: .3s; }
+
+    .search-duration {
+      color: #92918c;
+      white-space: nowrap;
+    }
+
+    @keyframes search-pulse {
+      0%, 60%, 100% { opacity: .35; transform: scale(.8); }
+      30% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .generated-results[hidden] { display: none; }
+    .generated-results:not([hidden]) { display: contents; }
+
+    .message-context {
+      margin: -7px 0 -5px 48px;
+      color: #8a8a84;
+      font-size: 12px;
+    }
+
+    .assistant-copy {
+      max-width: min(680px, calc(100% - 48px));
+      margin: -4px 0 0 48px;
+      color: #252525;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .dialogue-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dialogue-log .message { gap: 8px; }
+
+    .dialogue-log .bubble {
+      max-width: min(560px, calc(100% - 48px));
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .question-panel {
+      width: min(628px, calc(100% - 48px));
+      margin: 0 0 0 auto;
+      padding: 10px 12px 8px;
+      border: 1px solid #e7e7e7;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .05);
+    }
+
+    .question-header {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .question-heading {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .question-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .question-phase {
+      margin: 0 0 3px;
+      color: #858585;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .question-progress {
+      color: #858585;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .question-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .question-nav button,
+    .question-close {
+      width: 22px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #8b8b8b;
+      cursor: pointer;
+    }
+
+    .question-nav button:disabled {
+      color: #c9c9c9;
+      cursor: default;
+    }
+
+    .question-nav svg,
+    .question-close svg { width: 12px; height: 12px; }
+
+    .question-options {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .question-option {
+      width: 100%;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 9px;
+      border: 0;
+      border-bottom: 1px solid #f0f0f0;
+      border-radius: 0;
+      background: #fff;
+      color: #454545;
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .question-option:hover,
+    .question-option:focus-visible,
+    .question-option.is-active {
+      border-bottom-color: transparent;
+      border-radius: 10px;
+      background: #f2f2f2;
+      outline: none;
+    }
+
+    .option-number {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #f2f2f2;
+      color: #777;
+      font-size: 11px;
+    }
+
+    .question-option.is-active .option-number,
+    .question-option[aria-pressed="true"] .option-number {
+      background: #dcdcdc;
+      color: #333;
+    }
+
+    .option-label { flex: 1; }
+    .option-arrow { color: #969696; font-size: 15px; }
+
+    .other-row {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 3px 8px;
+    }
+
+    .other-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #f3f3f3;
+      color: #666;
+    }
+
+    .other-icon svg { width: 12px; height: 12px; }
+
+    .other-input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 0;
+      border: 0;
+      outline: 0;
+      color: #444;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .other-input::placeholder { color: #929292; }
+
+    .skip-button {
+      padding: 4px 9px;
+      border: 1px solid #e4e4e4;
+      border-radius: 7px;
+      background: #fff;
+      color: #555;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .reply-box {
+      width: min(628px, calc(100% - 48px));
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 0 auto;
+      padding: 5px 10px;
+      border: 1px solid #e7e7e7;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .035);
+    }
+
+    .reply-plus,
+    .reply-mic,
+    .reply-send {
+      width: 22px;
+      height: 26px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #565656;
+      cursor: pointer;
+    }
+
+    .reply-plus svg,
+    .reply-mic svg,
+    .reply-send svg { width: 15px; height: 15px; }
+    .reply-input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .reply-input::placeholder { color: #929292; }
+    .reply-send { color: #858585; }
+
+    .question-hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .chat-history { display: none; }
+
+      main {
+        width: calc(100% - 44px);
+        margin-left: 44px;
+        padding: 78px 16px 32px;
+      }
+
+      body.history-collapsed main {
+        width: calc(100% - 44px);
+        margin-left: 44px;
+      }
+
+      .task-header { flex-direction: column; }
+      h1 { font-size: 21px; }
+      .conversation { gap: 18px; padding-top: 22px; }
+      .bubble { padding: 12px 14px; }
+      .message-context,
+      .assistant-copy { margin-left: 0; }
+      .search-progress {
+        align-items: flex-start;
+        gap: 8px;
+        margin-left: 0;
+        font-size: 12px;
+      }
+      .question-panel { width: 100%; margin-top: 100px; }
+      .reply-box { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><strong>HIOS</strong><span>Version 0.5.75</span></div>
+  </header>
+
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <a class="home-link" href="HIOS_Home.html" aria-label="Zur Startseite" title="Zur Startseite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3.5 10 8.5-7 8.5 7"></path><path d="M5.5 9v11h5v-6h3v6h5V9"></path>
+      </svg>
+    </a>
+  </nav>
+
+  <aside class="chat-history" aria-label="Chatverlauf">
+    <div class="history-list">
+      <p class="history-group-title">Gestern</p>
+      <button class="history-item active" type="button">Neue UX-Stelle ausschreiben</button>
+      <p class="history-group-title">Älter</p>
+      <button class="history-item" type="button">Anzahl der jährlichen Ferientage klären</button>
+      <button class="history-item" type="button">Unterschiede zwischen Langdock und …</button>
+      <button class="history-item" type="button">Anzahl DSO bei der SBB</button>
+      <button class="history-item" type="button">Anzahl defekter Aufzüge in Bahnhöfen</button>
+      <button class="history-item" type="button">Anzahl ausgefallener Aufzüge in Basel</button>
+      <button class="history-item" type="button">Teamkapazität für das nächste Quartal planen</button>
+      <button class="history-item" type="button">Weiterbildungsbedarf im UX-Team abstimmen</button>
+      <button class="history-item" type="button">Wichtigste Punkte des Dokuments zusammenfassen</button>
+      <button class="history-item" type="button">Text für eine Präsentation übersetzen</button>
+    </div>
+    <button class="history-collapse" id="history-collapse" type="button" aria-label="Zusammenklappen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle><path d="m13.5 8-4 4 4 4"></path>
+      </svg>
+      <span class="history-collapse-label">Zusammenklappen</span>
+      <svg class="history-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle><path d="m10.5 8 4 4-4 4"></path>
+      </svg>
+    </button>
+  </aside>
+
+  <main>
+    <header class="task-header">
+      <div>
+        <p class="eyebrow">Stelleninserat erstellen</p>
+        <h1>Neue UX-Stelle</h1>
+      </div>
+      <div class="status"><span class="status-dot"></span>Aufgabe gestartet</div>
+    </header>
+
+    <section class="conversation" aria-label="Gespräch mit Alex">
+      <article class="message user">
+        <div class="bubble">
+          <p class="message-label">Du</p>
+          <p class="message-text" id="user-message"></p>
+        </div>
+        <div class="avatar" aria-hidden="true">CA</div>
+      </article>
+
+      <div class="search-progress" id="search-progress" role="status" aria-live="polite">
+        <span class="search-indicator" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>Suche nach bestehenden Stelleninseraten und UX-Unterlagen für dein Team</span>
+        <span class="search-duration">8 Sek.</span>
+      </div>
+
+      <div class="generated-results" id="generated-results" hidden>
+      <article class="message">
+        <div class="avatar alex" aria-hidden="true">A</div>
+        <div class="bubble">
+          <p class="message-label">Alex</p>
+          <p class="message-text">Gerne. Ich suche nach passenden bestehenden Unterlagen und gehe die Angaben mit dir Schritt für Schritt durch. Zu jedem Punkt mache ich dir einen konkreten Vorschlag, den du übernehmen oder anpassen kannst.</p>
+        </div>
+      </article>
+
+      <p class="message-context">Wir erfassen die Angaben für deinen Stellenantrag gemeinsam im Chat.</p>
+      <p class="assistant-copy" id="assistant-copy">Ich schlage dir jeweils passende Werte vor. Du kannst einen Vorschlag auswählen oder eine eigene Antwort eingeben.</p>
+
+      <div class="dialogue-log" id="dialogue-log" aria-live="polite"></div>
+
+      <section class="question-panel" id="question-panel" aria-label="Fragen zur Vorbereitung des Stelleninserats">
+        <header class="question-header">
+          <div class="question-heading">
+            <p class="question-phase" id="question-phase"></p>
+            <p class="question-title" id="question-title"></p>
+          </div>
+          <div class="question-nav">
+            <button type="button" id="previous-question" aria-label="Vorherige Frage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+            </button>
+            <span class="question-progress" id="question-progress"></span>
+            <button type="button" id="next-question" aria-label="Nächste Frage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+            </button>
+          </div>
+          <button type="button" class="question-close" id="close-questions" aria-label="Fragen schliessen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+          </button>
+        </header>
+        <div class="question-options" id="question-options"></div>
+        <div class="other-row" id="other-row">
+          <span class="other-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5M4 20l4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20Z"></path></svg>
+          </span>
+          <input class="other-input" id="other-answer" type="text" placeholder="Andere Antwort">
+          <button class="skip-button" id="skip-question" type="button">Überspringen</button>
+        </div>
+      </section>
+
+      <form class="reply-box" id="reply-form">
+        <button class="reply-plus" type="button" aria-label="Hinzufügen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+        <input class="reply-input" id="direct-reply" type="text" placeholder="Oder antworte direkt …">
+        <button class="reply-mic" type="button" aria-label="Mikrofon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg>
+        </button>
+        <button class="reply-send" type="submit" aria-label="Antwort senden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9V4h14v5M5 15v5h14v-5M4 12h16M12 8l4 4-4 4"></path></svg>
+        </button>
+      </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const userMessage = document.querySelector("#user-message");
+    const message = window.sessionStorage.getItem("hios-uc1-message");
+    const historyCollapse = document.querySelector("#history-collapse");
+    const searchProgress = document.querySelector("#search-progress");
+    const generatedResults = document.querySelector("#generated-results");
+    const questions = [
+      {
+        phase: "Stellenbedarf",
+        title: "Geht es um die Besetzung einer neuen Stelle oder um eine Wiederbesetzung?",
+        suggestion: "Mein Vorschlag: Besetzung einer neuen Stelle, da du eine zusätzliche UX-Funktion für dein Team planst.",
+        options: ["Besetzung einer neuen Stelle (Vorschlag)", "Wiederbesetzung einer bestehenden Stelle"]
+      },
+      {
+        phase: "Stellenbedarf",
+        title: "Wie lautet die interne Stellenbezeichnung?",
+        suggestion: "Als Arbeitstitel schlage ich «User Experience Architect» vor. Du kannst den Titel direkt übernehmen oder präzisieren.",
+        options: ["User Experience Architect (Vorschlag)", "UX Designer", "UX Researcher"]
+      },
+      {
+        phase: "Stellenbedarf",
+        title: "Zu welcher Funktionsgruppe gehört die Stelle?",
+        suggestion: "Für eine User-Experience-Rolle im Büro- und Produktumfeld könnte «Office» passen.",
+        options: ["Office (Vorschlag)", "IT", "Engineering", "Bahnberufe & Zweitausbildungen", "Handwerk", "Young Talents"]
+      },
+      {
+        phase: "Stellenbedarf",
+        title: "Welcher Beschäftigungsgrad ist vorgesehen?",
+        suggestion: "Mein Vorschlag ist 1.0 FTE (100 %). Passe den Wert an, falls die Stelle Teilzeit ausgeschrieben werden soll.",
+        options: ["1.0 FTE (100 %, Vorschlag)", "0.8 FTE (80 %)", "0.6 FTE (60 %)"]
+      },
+      {
+        phase: "Stellenbedarf",
+        title: "Wie viele Personen sollen eingestellt werden?",
+        suggestion: "Für eine einzelne neue Funktion schlage ich 1 Person vor.",
+        options: ["1 Person (Vorschlag)", "2 Personen", "3 Personen"]
+      },
+      {
+        phase: "Planung und Verantwortung",
+        title: "Bis wann muss die Stelle genehmigt sein?",
+        suggestion: "Als Planungsvorschlag setze ich eine Frist von zwei Wochen, also den 18.10.2026.",
+        options: ["In zwei Wochen: 18.10.2026 (Vorschlag)", "In einer Woche", "In drei Wochen"]
+      },
+      {
+        phase: "Planung und Verantwortung",
+        title: "Wer ist die einstellende Führungskraft?",
+        suggestion: "Als einstellende Führungskraft schlage ich Andrea Cruz vor.",
+        options: ["Andrea Cruz (Vorschlag)", "Andere Führungskraft"]
+      },
+      {
+        phase: "Planung und Verantwortung",
+        title: "Welche Karenzfrist (Kündigungsfrist) gilt in Monaten?",
+        suggestion: "Ich schlage 12 Monate vor. Bitte prüfe, ob dieser Wert für den Antrag tatsächlich gilt.",
+        options: ["12 Monate (Vorschlag)", "6 Monate", "3 Monate", "1 Monat", "Keine Karenzfrist"]
+      },
+      {
+        phase: "Rekrutierung",
+        title: "In welcher Sprache soll die Rekrutierung durchgeführt werden?",
+        suggestion: "Für die Region Zürich schlage ich Deutsch vor. Falls nötig, kannst du Französisch oder Italienisch ergänzen.",
+        options: ["Deutsch (Vorschlag)", "Französisch", "Italienisch"]
+      },
+      {
+        phase: "Freigabe und Begründung",
+        title: "Kannst du bestätigen, dass die finanzielle Freigabe vorliegt und die Vorgaben zum Genehmigungsprozess eingehalten wurden?",
+        suggestion: "Wähle «Ja» nur, wenn die finanzielle Freigabe und die Prozessvorgaben tatsächlich geprüft sind.",
+        options: ["Ja, ich bestätige das", "Nein, noch nicht"]
+      },
+      {
+        phase: "Freigabe und Begründung",
+        title: "Was ist die Begründung für die Genehmigung des Antrags?",
+        suggestion: "Möglicher Ansatz: Das Team benötigt zusätzliche UX-Kompetenz, um laufende Vorhaben abzudecken und die Qualität der Nutzererfahrung sicherzustellen.",
+        options: ["Zusätzliche UX-Kapazität für laufende Vorhaben (Vorschlag)", "Fehlende Kompetenzen im Team ausgleichen"]
+      },
+      {
+        phase: "Freigabe und Begründung",
+        title: "Welche Auswirkungen hätte eine Ablehnung des Antrags?",
+        suggestion: "Möglicher Ansatz: UX-Arbeiten müssten verschoben oder auf das bestehende Team verteilt werden; dadurch könnten sich Liefertermine verzögern.",
+        options: ["Verzögerungen bei laufenden Vorhaben (Vorschlag)", "Mehrbelastung des bestehenden Teams"]
+      }
+    ];
+    const answers = Array(questions.length).fill("");
+    let questionIndex = 0;
+    let questionsComplete = false;
+    const cleanOption = (label) => label.replace(/\s*\(([^()]*)\)$/, (_, detail) => {
+      const cleanedDetail = detail.replace(/,?\s*Vorschlag$/, "").trim();
+      return cleanedDetail ? ` (${cleanedDetail})` : "";
+    });
+
+    userMessage.textContent = message || "Hilf mir, ein passendes Stelleninserat zu erstellen und suche bitte auch nach bereits vorhandenen Informationen.";
+    window.sessionStorage.removeItem("hios-uc1-message");
+
+    const renderQuestion = () => {
+      const question = questions[questionIndex];
+      document.querySelector("#question-phase").textContent = question.phase;
+      document.querySelector("#question-title").textContent = question.title;
+      document.querySelector("#question-progress").textContent = `${questionIndex + 1} von ${questions.length}`;
+      document.querySelector("#previous-question").disabled = questionIndex === 0;
+      document.querySelector("#next-question").disabled = !answers[questionIndex];
+      document.querySelector("#assistant-copy").textContent = question.suggestion;
+
+      const options = document.querySelector("#question-options");
+      options.replaceChildren(...question.options.map((label, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "question-option";
+        const answer = cleanOption(label);
+        if (answers[questionIndex] === answer) button.classList.add("is-active");
+        button.setAttribute("aria-pressed", String(answers[questionIndex] === answer));
+
+        const number = document.createElement("span");
+        number.className = "option-number";
+        number.textContent = String(index + 1);
+        const text = document.createElement("span");
+        text.className = "option-label";
+        text.textContent = label;
+        button.append(number, text);
+        if (index === 0) {
+          const arrow = document.createElement("span");
+          arrow.className = "option-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          button.append(arrow);
+        }
+        button.addEventListener("click", () => {
+          answers[questionIndex] = answer;
+          goToNextQuestion();
+        });
+        return button;
+      }));
+
+      const otherAnswer = document.querySelector("#other-answer");
+      otherAnswer.placeholder = question.placeholder || "Eigene Antwort eingeben";
+      const matchesOption = question.options.some((option) => cleanOption(option) === answers[questionIndex]);
+      otherAnswer.value = answers[questionIndex] && !matchesOption ? answers[questionIndex] : "";
+      document.querySelector("#skip-question").hidden = question.required === true;
+      document.querySelector("#other-row").hidden = false;
+      renderDialogueLog();
+    };
+
+    const renderDialogueLog = () => {
+      const log = document.querySelector("#dialogue-log");
+      const answeredThrough = questionsComplete ? questionIndex : questionIndex - 1;
+      const entries = [];
+
+      answers.slice(0, answeredThrough + 1).forEach((answer, index) => {
+        if (!answer) return;
+        const userArticle = document.createElement("article");
+        userArticle.className = "message user";
+        const userBubble = document.createElement("div");
+        userBubble.className = "bubble";
+        const userLabel = document.createElement("p");
+        userLabel.className = "message-label";
+        userLabel.textContent = "Du";
+        const userText = document.createElement("p");
+        userText.className = "message-text";
+        userText.textContent = answer;
+        userBubble.append(userLabel, userText);
+        userArticle.append(userBubble);
+        entries.push(userArticle);
+
+        const assistantArticle = document.createElement("article");
+        assistantArticle.className = "message";
+        const avatar = document.createElement("div");
+        avatar.className = "avatar alex";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "A";
+        const assistantBubble = document.createElement("div");
+        assistantBubble.className = "bubble";
+        const assistantLabel = document.createElement("p");
+        assistantLabel.className = "message-label";
+        assistantLabel.textContent = "Alex";
+        const assistantText = document.createElement("p");
+        assistantText.className = "message-text";
+        assistantText.textContent = `Danke, ich halte «${answer}» fest.`;
+        assistantBubble.append(assistantLabel, assistantText);
+        assistantArticle.append(avatar, assistantBubble);
+        entries.push(assistantArticle);
+      });
+
+      log.replaceChildren(...entries);
+    };
+
+    const goToNextQuestion = () => {
+      if (!answers[questionIndex]) return;
+      if (questionIndex === questions.length - 1) {
+        questionsComplete = true;
+        document.querySelector("#question-title").textContent = "Danke! Ich habe alle Angaben im Chat festgehalten.";
+        document.querySelector("#question-progress").textContent = `${questions.length} von ${questions.length}`;
+        document.querySelector("#question-options").replaceChildren();
+        document.querySelector("#other-row").hidden = true;
+        document.querySelector("#next-question").disabled = true;
+        document.querySelector("#assistant-copy").textContent = "Die Angaben sind gesammelt. Bitte prüfe die Antworten im Chat, bevor du sie für den Antrag verwendest.";
+        renderDialogueLog();
+        return;
+      }
+      questionIndex += 1;
+      renderQuestion();
+    };
+
+    document.querySelector("#previous-question").addEventListener("click", () => {
+      if (questionIndex > 0) {
+        questionIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    document.querySelector("#next-question").addEventListener("click", goToNextQuestion);
+    document.querySelector("#skip-question").addEventListener("click", () => {
+      answers[questionIndex] = "Noch offen";
+      goToNextQuestion();
+    });
+    document.querySelector("#close-questions").addEventListener("click", () => {
+      document.querySelector("#question-panel").classList.add("question-hidden");
+    });
+
+    document.querySelector("#other-answer").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.currentTarget.value.trim()) {
+        event.preventDefault();
+        answers[questionIndex] = event.currentTarget.value.trim();
+        goToNextQuestion();
+      }
+    });
+
+    document.querySelector("#reply-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const reply = document.querySelector("#direct-reply").value.trim();
+      if (!reply) return;
+      answers[questionIndex] = reply;
+      document.querySelector("#direct-reply").value = "";
+      goToNextQuestion();
+    });
+
+    renderQuestion();
+
+    window.setTimeout(() => {
+      searchProgress.hidden = true;
+      generatedResults.hidden = false;
+    }, 8000);
+
+    historyCollapse.addEventListener("click", () => {
+      const isCollapsed = document.body.classList.toggle("history-collapsed");
+      historyCollapse.setAttribute("aria-label", isCollapsed ? "Chatverlauf erweitern" : "Chatverlauf einklappen");
+    });
+  </script>
+</body>
+</html>

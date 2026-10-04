@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIOS — Willkommen</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #252525;
+      background: #fff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --blue: #3158e8;
+      --line: #e4e6eb;
+      --muted: #788092;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    .topbar {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 0 17px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .wordmark strong {
+      font-size: 14px;
+      letter-spacing: -.45px;
+    }
+
+    .wordmark span {
+      font-size: 10px;
+      color: #4f5156;
+    }
+
+    .sidebar {
+      position: fixed;
+      z-index: 1;
+      top: 56px;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 17px;
+      padding-top: 16px;
+      border-radius: 0 16px 0 0;
+      background: #f6f6f7;
+    }
+
+    .nav-item {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #898b8e;
+      cursor: pointer;
+    }
+
+    .nav-item:first-child { color: #43464a; }
+    .nav-item:hover, .nav-item:focus-visible { background: #e9e9eb; outline: none; }
+    .nav-item svg { width: 16px; height: 16px; }
+
+    .main {
+      min-height: 100vh;
+      margin-left: 44px;
+      padding: 118px 24px 42px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -.35px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 16px 0 21px;
+      text-align: center;
+      color: #737b8c;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .composer {
+      width: min(588px, 100%);
+      min-height: 0;
+      padding: 13px 14px 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(22, 34, 52, .055);
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: 78px;
+      resize: vertical;
+      padding: 4px 0;
+      border: 0;
+      outline: 0;
+      color: #2e3137;
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    textarea::placeholder { color: #888; opacity: 1; }
+
+    .composer-footer {
+      min-height: 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .tools, .actions { display: flex; align-items: center; }
+    .tools { gap: 5px; }
+    .actions { gap: 9px; }
+
+    .tool {
+      width: 34px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d5ddff;
+      border-radius: 8px;
+      background: #f1f4ff;
+      color: #6869df;
+      cursor: pointer;
+    }
+
+    .tool:hover { background: #e8edff; }
+    .tool svg { width: 15px; height: 15px; }
+
+    .secondary-button {
+      width: 40px;
+      height: 40px;
+      border-color: #e6e6e6;
+      border-radius: 50%;
+      background: #fff;
+      color: #666;
+      box-shadow: 0 0 5px 2px rgba(0, 0, 0, .08), 0 4px 12px rgba(0, 0, 0, .08);
+    }
+
+    .secondary-button:hover { background: #fafafa; }
+    .secondary-button svg { width: 20px; height: 20px; }
+    .actions { gap: 8px; }
+
+    .send {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      flex: 0 0 40px;
+      place-items: center;
+      padding: 0;
+      border: 1px dashed #c4c4c4;
+      border-radius: 50%;
+      background: #fff;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .send svg { width: 20px; height: 20px; }
+    .send:disabled { color: #777; cursor: default; }
+    .send:not(:disabled) {
+      border: 0;
+      background: #f00000;
+      color: #fff;
+      box-shadow: 0 0 8px 3px rgba(240, 0, 0, .25);
+    }
+
+    .disclaimer {
+      margin: 13px 0 0;
+      color: #9aa1af;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .corner-ribbon {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 29px;
+      height: 29px;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .corner-ribbon::before {
+      position: absolute;
+      top: -1px;
+      right: -15px;
+      width: 45px;
+      height: 13px;
+      content: "";
+      transform: rotate(45deg);
+      background: #777;
+    }
+
+    .corner-ribbon span {
+      position: absolute;
+      top: 5px;
+      right: 2px;
+      z-index: 1;
+      transform: rotate(45deg);
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    @media (min-width: 900px) {
+      .main { padding-top: 118px; }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { padding-right: 12px; }
+      .main { padding: 112px 18px 32px; }
+      .subtitle { max-width: 420px; line-height: 1.5; }
+      .composer { width: 100%; }
+    }
+
+    @media (max-width: 390px) {
+      .wordmark { gap: 5px; }
+      .wordmark span { font-size: 9px; }
+      .composer-footer { gap: 6px; }
+      .tools { gap: 3px; }
+      .tool { width: 30px; }
+      .secondary-button { width: 40px; height: 40px; }
+      .send { width: 40px; height: 40px; flex-basis: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><strong>HIOS</strong><span>Version 0.5.75</span></div>
+  </header>
+
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <button class="nav-item" aria-label="Startseite" title="Startseite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3.5 10 8.5-7 8.5 7"></path><path d="M5.5 9v11h5v-6h3v6h5V9"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="main">
+    <h1>Willkommen bei HIOS</h1>
+    <p class="subtitle">Stell eine Frage oder starte direkt in eine Aufgabe. Alex ist dein Assistent.</p>
+
+    <form class="composer" id="prompt-form">
+      <textarea id="prompt" aria-label="Frage oder Aktion" placeholder="Stelle eine Frage oder wähle eine Aktion ..."></textarea>
+      <div class="composer-footer">
+        <div class="actions">
+          <button class="tool secondary-button" type="button" aria-label="Hinzufügen" title="Hinzufügen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"></path></svg>
+          </button>
+          <button class="tool secondary-button" type="button" aria-label="Spracheingabe" title="Spracheingabe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg>
+          </button>
+          <button class="send" id="send" type="submit" aria-label="Senden" title="Senden" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"></path><path d="M10 14 21 3"></path></svg>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <p class="disclaimer">KI kann Fehler machen. Überprüfe wichtige Informationen.</p>
+  </main>
+
+  <div class="corner-ribbon" aria-label="Beta"><span>Beta</span></div>
+
+  <script>
+    const prompt = document.querySelector("#prompt");
+    const send = document.querySelector("#send");
+    const form = document.querySelector("#prompt-form");
+    const demoText = "Hoi. Ich leite ein Team mit 10 Personen und möchte eine neue UX-Stelle ausschreiben. Hilf mir, ein passendes Stelleninserat zu erstellen und suche bitte auch nach bereits vorhandenen Informationen.";
+    let typingTimer;
+    let isTypingDemo = false;
+    let isProgrammaticInput = false;
+
+    prompt.addEventListener("input", () => {
+      send.disabled = prompt.value.trim().length === 0;
+      if (isTypingDemo && !isProgrammaticInput) {
+        window.clearTimeout(typingTimer);
+        isTypingDemo = false;
+      }
+    });
+
+    window.addEventListener("load", () => {
+      if (prompt.value || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      isTypingDemo = true;
+      const updatePrompt = (value) => {
+        isProgrammaticInput = true;
+        prompt.value = value;
+        prompt.dispatchEvent(new Event("input", { bubbles: true }));
+        isProgrammaticInput = false;
+      };
+
+      const typeOnce = (characterIndex = 0) => {
+        if (!isTypingDemo) return;
+        if (characterIndex < demoText.length) {
+          updatePrompt(demoText.slice(0, characterIndex + 1));
+          typingTimer = window.setTimeout(() => typeOnce(characterIndex + 1), 42);
+        } else {
+          isTypingDemo = false;
+        }
+      };
+
+      typingTimer = window.setTimeout(() => typeOnce(), 10000);
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const message = prompt.value.trim();
+      if (!message) return;
+
+      window.sessionStorage.setItem("hios-uc1-message", message);
+      window.location.href = "UC1.html";
+    });
+  </script>
+</body>
+</html>
