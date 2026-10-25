@@ -211,6 +211,35 @@
       box-shadow: 0 0 8px 3px rgba(240, 0, 0, .25);
     }
 
+    .suggestions {
+      width: min(588px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .suggestion {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #252525;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .suggestion:hover { border-color: #eb0000; }
+    .suggestion svg { width: 14px; height: 14px; flex: 0 0 14px; color: #666; }
+
     .disclaimer {
       margin: 13px 0 0;
       color: #9aa1af;
@@ -310,6 +339,12 @@
       </div>
     </form>
 
+    <ul class="suggestions" aria-label="Vorschläge">
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Was steht diese Woche in meinen Pendenzen?</button></li>
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Erstelle einen Entwurf der Stellenanzeige für Antrag 11149</button></li>
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Welche Führungskräfte haben noch nicht auf meine Einladung reagiert?</button></li>
+    </ul>
+
     <p class="disclaimer">KI kann Fehler machen. Überprüfe wichtige Informationen.</p>
   </main>
 
@@ -354,6 +389,16 @@
       };
 
       typingTimer = window.setTimeout(() => typeOnce(), 10000);
+    });
+
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => {
+        window.clearTimeout(typingTimer);
+        isTypingDemo = false;
+        prompt.value = button.textContent.trim();
+        prompt.dispatchEvent(new Event("input", { bubbles: true }));
+        prompt.focus();
+      });
     });
 
     form.addEventListener("submit", (event) => {
