@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIOS · Stellenanforderung</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #252525;
+      background: #fff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --line: #e4e6eb;
+      --muted: #737b8c;
+      --red: #eb0000;
+      --green: #1f7a3d;
+      --box-bg: #f5f5f5;
+      --box-line: #e6e6e6;
+      --chat-width: 380px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #fff;
+      font-size: 13px;
+    }
+
+    /* Kopfzeile */
+    .topbar {
+      position: fixed;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      padding: 0 40px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f1f3;
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .wordmark strong { font-size: 14px; letter-spacing: -.45px; }
+    .wordmark span { font-size: 10px; color: #4f5156; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .user, .lang { display: flex; align-items: center; gap: 8px; }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #d9dce2;
+      color: #43464a;
+      font-size: 9px;
+    }
+
+    .lang svg { width: 16px; height: 16px; }
+
+    .role-sep { color: #b0b3b8; font-weight: 400; }
+
+    .role-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .role-switch select {
+      padding: 3px 22px 3px 6px;
+      border: 0;
+      border-radius: 6px;
+      outline: 0;
+      background: transparent;
+      color: #4a4a4a;
+      font: inherit;
+      font-weight: 400;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .role-switch select:hover, .role-switch select:focus-visible { background: #f2f2f3; }
+
+    .role-switch svg {
+      position: absolute;
+      right: 5px;
+      width: 13px;
+      height: 13px;
+      color: #666;
+      pointer-events: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .logo {
+      width: 36px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--red);
+      color: #fff;
+    }
+
+    .logo svg { width: 22px; height: 12px; }
+
+    .corner-ribbon {
+      position: fixed;
+      z-index: 4;
+      top: 0;
+      right: 0;
+      width: 29px;
+      height: 29px;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .corner-ribbon::before {
+      position: absolute;
+      top: -1px;
+      right: -15px;
+      width: 45px;
+      height: 13px;
+      content: "";
+      transform: rotate(45deg);
+      background: #777;
+    }
+
+    .corner-ribbon span {
+      position: absolute;
+      top: 5px;
+      right: 3px;
+      z-index: 1;
+      transform: rotate(45deg);
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    /* Navigation */
+    .sidebar {
+      position: fixed;
+      z-index: 2;
+      top: 56px;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 17px;
+      padding-top: 16px;
+      border-radius: 0 16px 0 0;
+      background: #f6f6f7;
+    }
+
+    .nav-item {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #898b8e;
+      cursor: pointer;
+    }
+
+    .nav-item[aria-current="page"] { color: #43464a; }
+    .nav-item:hover, .nav-item:focus-visible { background: #e9e9eb; outline: none; }
+    .nav-item svg { width: 16px; height: 16px; }
+
+    /* Arbeitsbereich */
+    .main {
+      min-height: 100vh;
+      margin-left: 44px;
+      margin-right: var(--chat-width);
+      padding: 80px 32px 48px;
+    }
+
+    .content { max-width: 960px; margin: 0 auto; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: #252525; text-decoration: underline; }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -.35px;
+    }
+
+    .subtitle {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      padding: 0;
+      background: #fff;
+    }
+
+    .case-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .case-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .case-title h2 { margin: 0; font-size: 16px; }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ededed;
+      color: #4a4a4a;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .meta {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #252525;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f6f6f7; }
+    .btn.primary { border-color: var(--red); background: var(--red); color: #fff; }
+    .btn.primary:hover { background: #c60018; }
+
+    /* Prozessschritte */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin: 22px 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px 14px 0;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .step::after {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      content: "";
+      background: #e4e4e4;
+    }
+
+    .step.done::after { background: #1a1a1a; }
+    .step.current::after { background: linear-gradient(90deg, #1a1a1a 50%, #e4e4e4 50%); }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      flex: 0 0 28px;
+      place-items: center;
+      border: 1.5px solid #e4e4e4;
+      border-radius: 50%;
+      background: #fff;
+      color: #777;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .step-num svg { width: 13px; height: 13px; }
+    .step.done .step-num { color: #4a4a4a; }
+    .step.current .step-num { color: #1a1a1a; font-weight: 700; }
+
+    .step strong { display: block; color: #4a4a4a; font-size: 12px; }
+    .step.current strong { color: #1a1a1a; }
+    .step small { font-size: 11px; color: var(--muted); }
+
+    /* Aktueller Schritt */
+    .now {
+      padding: 18px 20px;
+      border: 1px solid var(--box-line);
+      border-radius: 12px;
+      background: var(--box-bg);
+    }
+
+    .now-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .now h3 { margin: 0 0 6px; font-size: 15px; }
+    .now p { margin: 0; line-height: 1.5; }
+    .now .next { margin-top: 4px; color: var(--muted); }
+
+    .checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .checklist li.done { color: var(--green); }
+    .checklist li.active { border-color: var(--red); color: var(--red); font-weight: 700; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 0;
+    }
+
+    .tab {
+      padding: 7px 16px;
+      border: 1px solid #e2e2e2;
+      border-radius: 999px;
+      background: #fff;
+      color: #252525;
+      font: inherit;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab:hover { border-color: #c9c9c9; }
+
+    .tab[aria-selected="true"] {
+      border-color: #252525;
+      box-shadow: inset 0 0 0 1px #252525;
+    }
+
+    .tab-panel {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    .tab-panel[hidden] { display: none; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 8px 16px;
+      margin: 0;
+    }
+
+    .field-grid dt { color: var(--muted); }
+    .field-grid dd { margin: 0; }
+
+    details {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      content: "";
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+      transition: transform .2s ease;
+    }
+
+    details[open] > summary::after { transform: rotate(180deg); }
+
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .details-body { padding: 12px 16px 14px; color: var(--muted); line-height: 1.6; }
+    .details-body ul { margin: 0; padding-left: 18px; }
+
+    .sf-status { margin: 16px 0 0; color: var(--muted); font-size: 12px; }
+
+    .chat-resizer {
+      position: fixed;
+      z-index: 2;
+      top: 48px;
+      bottom: 0;
+      right: var(--chat-width);
+      width: 12px;
+      transform: translateX(50%);
+      cursor: col-resize;
+      touch-action: none;
+    }
+
+    .chat-resizer::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      content: "";
+      background: transparent;
+      transition: background .15s ease;
+    }
+
+    .chat-resizer::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 32px;
+      content: "";
+      border-radius: 999px;
+      background: #c9c9cc;
+      transform: translate(-50%, -50%);
+      transition: background .15s ease;
+    }
+
+    .chat-resizer:hover::before, .chat-resizer:focus-visible::before, .chat-resizer.dragging::before { background: #8e8e93; }
+    .chat-resizer:hover::after, .chat-resizer:focus-visible::after, .chat-resizer.dragging::after { background: #6e6e73; }
+    .chat-resizer:focus-visible { outline: none; }
+    body.resizing { cursor: col-resize; user-select: none; }
+
+    /* Alex Chat */
+    .chat {
+      position: fixed;
+      z-index: 1;
+      top: 48px;
+      right: 0;
+      bottom: 0;
+      width: var(--chat-width);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px 14px;
+      border-left: 1px solid var(--line);
+      background: #fff;
+      overflow-y: auto;
+    }
+
+    .chat > * { flex-shrink: 0; }
+
+    .chat-intro {
+      margin: 0 0 18px;
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .chat-intro h2 { margin: 0 0 8px; font-size: 18px; }
+    .chat-intro p { margin: 0; color: var(--muted); line-height: 1.55; }
+
+    .composer {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(22, 34, 52, .055);
+      overflow: hidden;
+    }
+
+    .composer textarea {
+      display: block;
+      width: 100%;
+      height: 150px;
+      resize: vertical;
+      padding: 14px 14px 4px;
+      border: 0;
+      outline: 0;
+      color: #2e3137;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .composer textarea::placeholder { color: #888; opacity: 1; }
+
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 14px;
+      padding: 12px 0 12px;
+      border-top: 1px solid #eef0f3;
+    }
+
+    .composer-tools { display: flex; align-items: center; gap: 8px; }
+
+    .round {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      flex: 0 0 40px;
+      place-items: center;
+      padding: 0;
+      border: 1px solid #e6e6e6;
+      border-radius: 50%;
+      background: #fff;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .round:hover { background: #fafafa; }
+    .round svg { width: 20px; height: 20px; }
+
+    .round.send {
+      border: 0;
+      background: #f3a7a2;
+      color: #fff;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .suggestion {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: #252525;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .suggestion:hover { border-color: var(--red); }
+    .suggestion svg { width: 14px; height: 14px; flex: 0 0 14px; color: #666; }
+
+    .disclaimer {
+      margin: auto 0 0;
+      padding-top: 16px;
+      color: #9aa1af;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    @media (max-width: 1180px) {
+      .stepper { grid-template-columns: repeat(4, 1fr); row-gap: 16px; }
+    }
+
+    @media (max-width: 960px) {
+      .chat-resizer { display: none; }
+      .main { min-height: 0; margin-right: 0; }
+      .chat {
+        position: static;
+        width: auto;
+        margin-left: 44px;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { padding-right: 34px; }
+      .topbar-right { gap: 12px; }
+      .user-name, .role-sep, .lang span { display: none; }
+      .main { padding: 72px 16px 32px; }
+      .stepper { grid-template-columns: repeat(2, 1fr); }
+      .field-grid { grid-template-columns: 1fr; gap: 2px; }
+      .field-grid dd { margin-bottom: 8px; }
+      .chat { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><strong>HIOS</strong><span>Version 0.6.8</span></div>
+    <div class="topbar-right">
+      <div class="user"><span class="avatar" aria-hidden="true">CA</span><span class="user-name">Cruz Andrea (HR-SSD-DLM)</span>
+        <span class="role-sep" aria-hidden="true">·</span>
+        <label class="role-switch" title="Unterwegs als">
+          <span class="sr-only">Unterwegs als</span>
+          <select id="role">
+            <option>Alle meine Rollen</option>
+            <option>Recruiting Partner</option>
+            <option>Führungskraft</option>
+          </select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </label>
+      </div>
+      <div class="lang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"></path></svg>
+        <span>Deutsch</span>
+      </div>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 22 12" fill="currentColor"><path d="M5 0h3L4.5 4.5H10V0h2v4.5h5.5L14 0h3l5 6-5 6h-3l3.5-4.5H12V12h-2V7.5H4.5L8 12H5L0 6Z"></path></svg>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <button class="nav-item" aria-label="Startseite" title="Startseite" onclick="window.location.href='HIOS_Home.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m3.5 10 8.5-7 8.5 7"></path><path d="M5.5 9v11h5v-6h3v6h5V9"></path>
+      </svg>
+    </button>
+    <button class="nav-item" aria-label="Anwendungen" title="Anwendungen" aria-current="page" onclick="window.location.href='Anwendungen.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="6" height="6"></rect><rect x="14" y="4" width="6" height="6"></rect><rect x="4" y="14" width="6" height="6"></rect><rect x="14" y="14" width="6" height="6"></rect>
+      </svg>
+    </button>
+  </nav>
+
+  <main class="main">
+    <div class="content">
+      <a class="back-link" href="Stellenanforderung_liste.html">← Liste</a>
+      <div class="page-head">
+        <h1>Stellenanforderung</h1>
+      </div>
+
+      <section class="panel" aria-labelledby="case-title">
+        <div class="case-head">
+          <div>
+            <div class="case-title">
+              <h2 id="case-title">Employee Experience Lead (11149)</h2>
+              <span class="pill">Auftragsklärung</span>
+            </div>
+            <p class="meta">
+              Führungskraft: Steiger Elisabeth · Recruiting Partner: Nadeswaran Sivanantham Gayathri<br>
+              Antrag 11149 · INS-B6C5F6BF6A7C
+            </p>
+          </div>
+        </div>
+
+        <ol class="stepper" aria-label="Prozessschritte">
+          <li class="step done"><span class="step-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="erledigt"><path d="m4 12.5 5 5L20 6.5"></path></svg></span><span><strong>Antragstellung</strong><small>Führungskraft</small></span></li>
+          <li class="step done"><span class="step-num"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="erledigt"><path d="m4 12.5 5 5L20 6.5"></path></svg></span><span><strong>Genehmigung</strong><small>SuccessFactors</small></span></li>
+          <li class="step current" aria-current="step"><span class="step-num">3</span><span><strong>Auftragsklärung</strong><small>Recruiting Partner</small></span></li>
+          <li class="step"><span class="step-num">4</span><span><strong>Stellenanzeige</strong><small>Recruiting Partner</small></span></li>
+          <li class="step"><span class="step-num">5</span><span><strong>Freigabe</strong><small>Führungskraft</small></span></li>
+          <li class="step"><span class="step-num">6</span><span><strong>Übersetzung</strong><small>Recruiting Partner</small></span></li>
+          <li class="step"><span class="step-num">7</span><span><strong>Übergabe</strong><small>Alex</small></span></li>
+        </ol>
+
+        <div class="now">
+          <div class="now-head">
+            <div>
+              <h3>Auftragsklärung mit der Führungskraft</h3>
+              <p>Lade die Führungskraft zum Gespräch ein. Alex begleitet das Gespräch und erstellt danach den Entwurf.</p>
+              <p class="next">Danach: Stellenanzeige (Recruiting Partner)</p>
+            </div>
+            <button class="btn primary" type="button">Auftragsklärung abschliessen</button>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true" aria-controls="tab-anforderung">Stellenanforderung</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-publikation">Publikationstext</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-search">Search</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-auftrag">Auftragsklärung</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="tab-pendenzen">Pendenzen (0)</button>
+          </div>
+
+          <div class="tab-panel" id="tab-anforderung" role="tabpanel">
+            <dl class="field-grid">
+              <dt>Stellenbezeichnung</dt><dd>Employee Experience Lead</dd>
+              <dt>Organisationseinheit</dt><dd>HR-SRT</dd>
+              <dt>Pensum</dt><dd>80 bis 100 %</dd>
+              <dt>Eintritt</dt><dd>Nach Vereinbarung</dd>
+              <dt>Status in SF</dt><dd>Genehmigt</dd>
+            </dl>
+          </div>
+          <div class="tab-panel" id="tab-publikation" role="tabpanel" hidden>
+            Frühentwurf des Publikationstexts von Alex. Wird nach der Auftragsklärung überarbeitet.
+          </div>
+          <div class="tab-panel" id="tab-search" role="tabpanel" hidden>
+            Vergleichbare Inserate und interne Profile zur Kalibrierung.
+          </div>
+          <div class="tab-panel" id="tab-auftrag" role="tabpanel" hidden>
+            Notizen und Ergebnisse aus dem Gespräch mit der Führungskraft erscheinen hier.
+          </div>
+          <div class="tab-panel" id="tab-pendenzen" role="tabpanel" hidden>
+            Keine offenen Pendenzen.
+          </div>
+        </div>
+
+        <details>
+          <summary>Antragsprüfung &amp; To-Dos (Alex)</summary>
+          <div class="details-body">
+            <ul>
+              <li>Antrag vollständig, Genehmigung in SF erteilt</li>
+              <li>Publikationstext als Frühentwurf erstellt</li>
+              <li>Offen: Einladung an die Führungskraft senden</li>
+            </ul>
+          </div>
+        </details>
+
+        <details>
+          <summary>Auftragsklärung (Extraktion)</summary>
+          <div class="details-body">Nach dem Gespräch fasst Alex hier Aufgaben, Anforderungen und Rahmenbedingungen zusammen.</div>
+        </details>
+
+        <p class="sf-status">SF-Anforderung 11149 · Status: Genehmigt · @SRT</p>
+      </section>
+    </div>
+  </main>
+
+  <div class="chat-resizer" role="separator" aria-orientation="vertical" aria-label="Chatbreite anpassen" tabindex="0" title="Ziehen, um die Chatbreite anzupassen"></div>
+
+  <aside class="chat" aria-label="Chat mit Alex">
+    <div class="chat-intro">
+      <h2>Willkommen bei HIOS</h2>
+      <p>Stell eine Frage oder wähle einen Vorschlag. Alex ist dein Assistent.</p>
+    </div>
+
+    <div class="composer">
+      <textarea aria-label="Frage an Alex" placeholder="Stelle eine Frage oder wähle eine Aktion …"></textarea>
+      <div class="composer-footer">
+        <div class="composer-tools">
+          <button class="round" type="button" aria-label="Hinzufügen" title="Hinzufügen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"></path></svg>
+          </button>
+          <button class="round" type="button" aria-label="Spracheingabe" title="Spracheingabe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg>
+          </button>
+        </div>
+        <button class="round send" type="button" aria-label="Senden" title="Senden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7.2 18-3.8-7-7-3.8L21 3Z"></path><path d="M10 14 21 3"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <ul class="suggestions">
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Was fehlt noch für die Auftragsklärung?</button></li>
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Bereite die Einladung an die Führungskraft vor</button></li>
+      <li><button class="suggestion" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d="M4 4h16v12H12l-4 4v-4H4V4Z"></path></svg>Fasse den Antrag 11149 zusammen</button></li>
+    </ul>
+
+    <p class="disclaimer">KI kann Fehler machen. Überprüfe wichtige Informationen.</p>
+  </aside>
+
+  <div class="corner-ribbon" aria-label="Intern"><span>Int</span></div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((other) => {
+          other.setAttribute("aria-selected", other === tab);
+          document.getElementById(other.getAttribute("aria-controls")).hidden = other !== tab;
+        });
+      });
+    });
+  </script>
+  <script>
+    const resizer = document.querySelector(".chat-resizer");
+    const setChatWidth = (width) => {
+      const clamped = Math.min(640, Math.max(320, width));
+      document.documentElement.style.setProperty("--chat-width", clamped + "px");
+    };
+
+    resizer.addEventListener("pointerdown", (event) => {
+      resizer.setPointerCapture(event.pointerId);
+      resizer.classList.add("dragging");
+      document.body.classList.add("resizing");
+    });
+
+    resizer.addEventListener("pointermove", (event) => {
+      if (!resizer.hasPointerCapture(event.pointerId)) return;
+      setChatWidth(window.innerWidth - event.clientX);
+    });
+
+    resizer.addEventListener("pointerup", (event) => {
+      resizer.releasePointerCapture(event.pointerId);
+      resizer.classList.remove("dragging");
+      document.body.classList.remove("resizing");
+    });
+
+    resizer.addEventListener("keydown", (event) => {
+      const current = document.querySelector(".chat").getBoundingClientRect().width;
+      if (event.key === "ArrowLeft") setChatWidth(current + 20);
+      if (event.key === "ArrowRight") setChatWidth(current - 20);
+    });
+  </script>
+</body>
+</html>
